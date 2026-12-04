@@ -56,7 +56,11 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .list .c-no { width: 64px; color: #666; font-size: 12px; }
 .list .c-head { width: 64px; color: #666; }
 .list .c-title { text-align: left; }
-.list .c-writer { width: 150px; text-align: left; }
+.list .c-writer { width: 190px; text-align: left; }
+.list td { height: 37px; line-height: 20px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.t-cell { display: flex; align-items: center; min-width: 0; }
+.t-cell a { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-cell .cmt-n { flex: none; }
 .list .c-date { width: 64px; color: #666; font-size: 12px; }
 .list .c-cmt { width: 44px; color: #666; font-size: 12px; }
 .list tr.notice td { background: var(--notice-bg); font-weight: 700; }
@@ -67,10 +71,10 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .empty { padding: 40px 0; text-align: center; color: var(--muted); }
 
 /* 고정닉 */
-.nick { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; }
-.nick .ico { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 3px; color: #fff; font-size: 9px; font-weight: 800; flex: none; }
-.nick .nm { overflow: hidden; text-overflow: ellipsis; }
-.nick .ip { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.nick { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; vertical-align: middle; white-space: nowrap; line-height: 20px; }
+.nick .ico { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 3px; color: #fff; font-size: 10px; line-height: 1; font-weight: 800; flex: none; }
+.nick .nm { flex: none; }
+.nick .ip { flex: 0 1 auto; min-width: 0; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 
 /* 페이지 */
 .pager { display: flex; justify-content: center; gap: 2px; margin: 16px 0; flex-wrap: wrap; }
@@ -80,11 +84,11 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 /* 글 보기 */
 .post { border-top: 2px solid var(--brand); margin-bottom: 24px; }
 .post-head { padding: 12px 4px 10px; border-bottom: 1px solid var(--line); }
-.post-head h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; word-break: break-all; }
+.post-head h2 { margin: 0 0 8px; font-size: 17px; line-height: 1.45; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .post-head h2 .h { color: var(--muted); font-weight: 400; margin-right: 4px; }
 .post-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: #666; font-size: 12px; }
 .post-meta .gap { margin-left: auto; }
-.post-body { padding: 24px 4px 32px; font-size: 14px; line-height: 1.8; word-break: break-all; white-space: pre-wrap; min-height: 160px; }
+.post-body { padding: 24px 4px 32px; font-size: 14px; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; min-height: 160px; }
 .post-body img { max-width: 100%; }
 
 .vote { display: flex; justify-content: center; gap: 12px; padding: 0 0 24px; }
@@ -98,11 +102,12 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .cmts { border-top: 2px solid var(--brand); }
 .cmts-head { padding: 8px 4px; border-bottom: 1px solid var(--line); font-weight: 700; }
 .cmts-head span { color: var(--red); }
-.cmt { display: grid; grid-template-columns: 150px 1fr 90px; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line-soft); }
-.cmt.reply { background: var(--reply); padding-left: 24px; grid-template-columns: 136px 1fr 90px; }
-.cmt.reply .c-text::before { content: "└ "; color: var(--muted); }
-.cmt .c-text { word-break: break-all; white-space: pre-wrap; }
-.cmt .c-date { color: var(--muted); font-size: 11px; text-align: right; }
+.cmt { display: grid; grid-template-columns: 200px minmax(0, 1fr) 104px; gap: 12px; align-items: start; padding: 9px 4px; border-bottom: 1px solid var(--line-soft); line-height: 20px; }
+.cmt > div:first-child { min-width: 0; display: flex; }
+.cmt.reply { background: var(--reply); padding-left: 20px; grid-template-columns: 184px minmax(0, 1fr) 104px; }
+.cmt.reply > div:first-child::before { content: "└"; color: var(--muted); margin-right: 4px; flex: none; }
+.cmt .c-text { word-break: keep-all; overflow-wrap: anywhere; }
+.cmt .c-date { color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cmts-empty { padding: 16px 4px; color: var(--muted); border-bottom: 1px solid var(--line-soft); }
 .cmts-how { padding: 8px 4px; color: var(--muted); font-size: 12px; }
 
@@ -120,10 +125,12 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .stat dt { color: #666; }
 .stat dd { margin: 0; text-align: right; font-weight: 700; }
 .who { list-style: none; margin: 0; padding: 4px 0; }
-.who li a { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; }
+.who li a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 10px; min-width: 0; }
+.who .cnt { flex: none; font-variant-numeric: tabular-nums; }
 .who li a:hover { background: var(--row-hover); text-decoration: none; }
 .who .cnt { color: var(--muted); }
-code { background: #f2f2f2; padding: 0 3px; border-radius: 2px; font-size: 12px; }
+code { background: #f2f2f2; padding: 0 3px; border-radius: 2px; font-size: 12px; white-space: nowrap; }
+.box.small p { line-height: 1.8; }
 
 .foot { color: var(--muted); font-size: 12px; text-align: center; padding: 32px 16px; border-top: 1px solid var(--line); margin-top: 32px; }
 
@@ -131,9 +138,11 @@ code { background: #f2f2f2; padding: 0 3px; border-radius: 2px; font-size: 12px;
   .layout { grid-template-columns: 1fr; }
   .search input { width: 120px; }
   .list .c-no, .list .c-head, .list .c-cmt { display: none; }
-  .list .c-writer { width: 96px; }
+  .list .c-writer { width: 84px; }
   .list .c-date { width: 46px; }
   .nick .ip { display: none; }
-  .cmt, .cmt.reply { grid-template-columns: 1fr; gap: 2px; }
-  .cmt .c-date { text-align: left; }
+  .cmt, .cmt.reply { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+  .cmt .c-text { grid-column: 1 / -1; grid-row: 2; }
+  .cmt .c-date { grid-column: 2; grid-row: 1; }
+  .post-meta .gap { margin-left: 0; }
 }

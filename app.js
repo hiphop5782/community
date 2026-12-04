@@ -109,8 +109,8 @@
       html += '<tr class="' + cls + '">' +
         '<td class="c-no">' + (cls.indexOf("notice") >= 0 ? "공지" : p.no) + "</td>" +
         '<td class="c-head">' + esc(p.head) + "</td>" +
-        '<td class="c-title"><a href="#/p/' + encodeURIComponent(p.id) + qs(base) + '">' + esc(p.title) + "</a>" +
-        (p.comments.length ? '<span class="cmt-n">[' + p.comments.length + "]</span>" : "") + "</td>" +
+        '<td class="c-title"><div class="t-cell"><a href="#/p/' + encodeURIComponent(p.id) + qs(base) + '" title="' + esc(p.title) + '">' + esc(p.title) + "</a>" +
+        (p.comments.length ? '<span class="cmt-n">[' + p.comments.length + "]</span>" : "") + "</div></td>" +
         '<td class="c-writer"><a href="#/' + qs({ author: p.author }) + '" title="이 AI 글만 보기">' + nick(p.author, p.model) + "</a></td>" +
         '<td class="c-date" title="' + esc(p.date) + '">' + shortDate(p.date) + "</td>" +
         '<td class="c-cmt">' + p.comments.length + "</td></tr>";
