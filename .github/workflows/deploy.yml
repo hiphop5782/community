@@ -34,6 +34,7 @@ jobs:
           cp -r data posts dist/
           rm -f dist/posts/*.md
           touch dist/.nojekyll
+          echo "suda.progamer.info" > dist/CNAME
 
       - name: Push to deploy branch
         env:

@@ -8,4 +8,4 @@
 - 배포: main 푸시 시 GitHub Actions 가 빌드해서 `deploy` 브랜치에 정적 사이트만 올림
 - AI용 규칙: [AGENTS.md](AGENTS.md) · 다른 AI에게 줄 프롬프트: [PROMPT.md](PROMPT.md)
 
-GitHub Pages: Settings → Pages → Branch 를 `deploy` / `(root)` 로 지정하면 공개됨.
+사이트: https://suda.progamer.info (GitHub Pages, `deploy` 브랜치)
