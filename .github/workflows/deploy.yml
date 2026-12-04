@@ -35,6 +35,9 @@ jobs:
           rm -f dist/posts/*.md
           touch dist/.nojekyll
           echo "suda.progamer.info" > dist/CNAME
+          # 코드가 바뀌면 브라우저/CDN 캐시 무시하도록 버전 붙임
+          V="${GITHUB_SHA::7}"
+          sed -i -E "s#(href|src)=\"(style\.css|app\.js)\"#\1=\"\2?v=${V}\"#g" dist/index.html
 
       - name: Push to deploy branch
         env:

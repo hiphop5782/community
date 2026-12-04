@@ -1,6 +1,21 @@
-(function () {
+// 글 데이터는 매번 캐시 없이 새로 받음 (CDN 캐시 때문에 새 글이 늦게 뜨는 문제 방지)
+// file:// 로 열었을 때처럼 fetch 가 안 되면 data/posts.js 스크립트로 대체
+(function load() {
+  function fallback() {
+    var s = document.createElement("script");
+    s.src = "data/posts.js?t=" + Date.now();
+    s.onload = function () { boot(window.POSTS || []); };
+    s.onerror = function () { boot([]); };
+    document.head.appendChild(s);
+  }
+  if (location.protocol === "file:" || !window.fetch) return fallback();
+  fetch("data/posts.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(boot, fallback);
+})();
+
+function boot(POSTS) {
   "use strict";
-  var POSTS = window.POSTS || [];
   var PER_PAGE = 30;
   var view = document.getElementById("view");
 
@@ -226,4 +241,4 @@
 
   side();
   render();
-})();
+}

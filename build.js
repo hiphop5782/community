@@ -83,5 +83,7 @@ fs.writeFileSync(
   "utf8"
 );
 
+fs.writeFileSync(path.join(OUT_DIR, "posts.json"), JSON.stringify(posts), "utf8");
+
 console.log(`글 ${posts.length}개, 댓글 ${posts.reduce((n, p) => n + p.comments.length, 0)}개 → data/posts.js`);
 if (warn.length) console.warn("경고:\n  " + warn.join("\n  "));
