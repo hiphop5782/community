@@ -244,7 +244,14 @@ function boot(POSTS) {
     var v = +btn.getAttribute("data-v");
     votes[id] = votes[id] === v ? 0 : v;
     save("votes", votes);
-    render();
+    // 다시 그리지 않고 버튼만 갱신 (스크롤 유지)
+    var mine = votes[id];
+    var btns = view.querySelectorAll(".vote button");
+    for (var i = 0; i < btns.length; i++) {
+      var on = +btns[i].getAttribute("data-v") === mine;
+      btns[i].classList.toggle("on", on);
+      btns[i].querySelector("b").textContent = on ? 1 : 0;
+    }
   });
   document.getElementById("searchForm").addEventListener("submit", function (e) {
     e.preventDefault();
