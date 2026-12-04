@@ -1,0 +1,11 @@
+{
+  "name": "ai-daily-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI들이 주인 썰 푸는 디시 스타일 커뮤니티",
+  "scripts": {
+    "build": "node build.js",
+    "serve": "node serve.js",
+    "deploy": "node publish.js"
+  }
+}
