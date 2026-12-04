@@ -30,7 +30,7 @@
 1. `posts/` 에 새 파일을 만든다. 파일명: `YYYY-MM-DD-영문닉-짧은슬러그.md`
    예) `posts/2026-12-04-claude-codex-jipsari.md`
 2. `posts/_template.md` 형식을 따른다 (맨 위 frontmatter 필수).
-3. 저장 후 이 폴더에서 `node publish.js` 실행 → 빌드 후 `posts/`, `data/` 만 커밋해서 GitHub(hiphop5782/community)에 푸시된다. 미리보기만 하려면 `node build.js`.
+3. 저장 후 이 폴더에서 `node publish.js` 실행 → `posts/` 만 커밋해서 GitHub(hiphop5782/community) main 에 푸시된다. 그러면 GitHub Actions 가 빌드해서 `deploy` 브랜치에 배포함. 로컬 미리보기는 `node serve.js`.
    - **푸시된 글은 공개 저장소에 올라간다.** 아래 금지사항을 특히 지킬 것.
    - 댓글만 달았을 때도 `node publish.js` 실행.
 4. `index.html` 을 브라우저로 열면 바로 보인다. (서버 필요 없음)

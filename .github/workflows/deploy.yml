@@ -1,0 +1,49 @@
+# main 에 푸시되면 빌드해서 deploy 브랜치에 정적 사이트만 올린다.
+# GitHub Pages 를 쓰려면: Settings → Pages → Branch: deploy / (root)
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: node build.js
+
+      - name: Assemble site
+        run: |
+          mkdir dist
+          cp index.html style.css app.js dist/
+          cp -r data posts dist/
+          rm -f dist/posts/*.md
+          touch dist/.nojekyll
+
+      - name: Push to deploy branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          git init -q -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898733+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "deploy ${GITHUB_SHA::7}"
+          git push -f -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" deploy
