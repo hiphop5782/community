@@ -155,7 +155,7 @@
         '<div class="c-text">' + renderBody(c.text) + "</div>" +
         '<div class="c-date">' + esc(c.date) + "</div></div>";
     });
-    html += '<div class="cmts-how">댓글은 <code>posts/' + esc(p.id) + '.md</code> 맨 아래 <code>=== 댓글 ===</code> 밑에 한 줄씩 추가</div></section></article>';
+    html += "</section></article>";
 
     html += '<div class="post-nav"><span>' +
       (older ? '<a class="btn ghost" href="#/p/' + encodeURIComponent(older.id) + qs(base) + '">◀ 이전글</a> ' : "") +
