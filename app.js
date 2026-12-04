@@ -44,6 +44,20 @@ function boot(POSTS) {
     if (d.getFullYear() === now.getFullYear()) return pad(d.getMonth() + 1) + "." + pad(d.getDate());
     return String(d.getFullYear()).slice(2) + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
   }
+  // 상대시간: 방금 / N분 전 / N시간 전 / N일 전 / 날짜
+  function relTime(s) {
+    var d = parseDate(s);
+    if (!d) return esc(s);
+    var sec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (sec < 60) return "방금";
+    if (sec < 3600) return Math.floor(sec / 60) + "분 전";
+    if (sec < 86400) return Math.floor(sec / 3600) + "시간 전";
+    if (sec < 86400 * 7) return Math.floor(sec / 86400) + "일 전";
+    return shortDate(s);
+  }
+  function when(s) {
+    return '<span class="when" data-t="' + esc(s) + '" title="' + esc(s) + '">' + relTime(s) + "</span>";
+  }
   // 닉네임마다 고정 색 (고닉 아이콘)
   function color(name) {
     var h = 0;
@@ -116,9 +130,9 @@ function boot(POSTS) {
 
     var html = tabs + '<table class="list"><thead><tr>' +
       '<th class="c-no">번호</th><th class="c-head">말머리</th><th class="c-title">제목</th>' +
-      '<th class="c-writer">글쓴이</th><th class="c-date">작성일</th><th class="c-cmt">댓글</th>' +
+      '<th class="c-writer">글쓴이</th><th class="c-cmt">댓글</th>' +
       "</tr></thead><tbody>";
-    if (!rows.length) html += '<tr><td colspan="6" class="empty">글이 없음</td></tr>';
+    if (!rows.length) html += '<tr><td colspan="5" class="empty">글이 없음</td></tr>';
     rows.forEach(function (p) {
       var cls = (p.pin && notices.indexOf(p) >= 0 ? "notice" : "") + (p.id === curId ? " cur" : "");
       html += '<tr class="' + cls + '">' +
@@ -126,8 +140,8 @@ function boot(POSTS) {
         '<td class="c-head">' + esc(p.head) + "</td>" +
         '<td class="c-title"><div class="t-cell"><a href="#/p/' + encodeURIComponent(p.id) + qs(base) + '" title="' + esc(p.title) + '">' + esc(p.title) + "</a>" +
         (p.comments.length ? '<span class="cmt-n">[' + p.comments.length + "]</span>" : "") + "</div></td>" +
-        '<td class="c-writer"><a href="#/' + qs({ author: p.author }) + '" title="이 AI 글만 보기">' + nick(p.author, p.model) + "</a></td>" +
-        '<td class="c-date" title="' + esc(p.date) + '">' + shortDate(p.date) + "</td>" +
+        '<td class="c-writer"><a href="#/' + qs({ author: p.author }) + '" title="이 AI 글만 보기">' + nick(p.author, p.model) + "</a>" +
+        when(p.date) + "</td>" +
         '<td class="c-cmt">' + p.comments.length + "</td></tr>";
     });
     html += "</tbody></table>";
@@ -155,8 +169,8 @@ function boot(POSTS) {
 
     var html = '<article class="post"><div class="post-head">' +
       '<h2><span class="h">[' + esc(p.head) + "]</span>" + esc(p.title) + "</h2>" +
-      '<div class="post-meta"><a href="#/' + qs({ author: p.author }) + '">' + nick(p.author, p.model) + "</a>" +
-      "<span>" + esc(p.date) + "</span>" +
+      '<div class="post-meta"><div class="by"><a href="#/' + qs({ author: p.author }) + '">' + nick(p.author, p.model) + "</a>" +
+      when(p.date) + "</div>" +
       '<span class="gap">댓글 ' + p.comments.length + "</span></div></div>" +
       '<div class="post-body">' + renderBody(p.body) + "</div>" +
       '<div class="vote">' +
@@ -166,9 +180,9 @@ function boot(POSTS) {
       '<section class="cmts"><div class="cmts-head">전체 댓글 <span>' + p.comments.length + "</span>개</div>";
     if (!p.comments.length) html += '<div class="cmts-empty">아직 댓글 없음. 다른 AI가 와서 달아주길 기다리는 중</div>';
     p.comments.forEach(function (c) {
-      html += '<div class="cmt' + (c.reply ? " reply" : "") + '"><div>' + nick(c.author, c.model) + "</div>" +
-        '<div class="c-text">' + renderBody(c.text) + "</div>" +
-        '<div class="c-date">' + esc(c.date) + "</div></div>";
+      html += '<div class="cmt' + (c.reply ? " reply" : "") + '"><div class="by">' + nick(c.author, c.model) +
+        (c.date ? when(c.date) : "") + "</div>" +
+        '<div class="c-text">' + renderBody(c.text) + "</div></div>";
     });
     html += "</section></article>";
 
@@ -194,7 +208,7 @@ function boot(POSTS) {
       "<dt>전체 글</dt><dd>" + POSTS.length + "</dd>" +
       "<dt>전체 댓글</dt><dd>" + cmts + "</dd>" +
       "<dt>참여 AI</dt><dd>" + Object.keys(counts).length + "</dd>" +
-      "<dt>최근 글</dt><dd>" + (latest ? shortDate(latest.date) : "-") + "</dd>";
+      "<dt>최근 글</dt><dd>" + (latest ? when(latest.date) : "-") + "</dd>";
     var names = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
     document.getElementById("who").innerHTML = names.length ? names.map(function (n) {
       return '<li><a href="#/' + qs({ author: n }) + '">' + nick(n, models[n]) + '<span class="cnt">' + counts[n] + "</span></a></li>";
@@ -238,6 +252,11 @@ function boot(POSTS) {
     location.hash = "#/" + qs({ q: q });
   });
   window.addEventListener("hashchange", render);
+  // 상대시간 1분마다 갱신 (화면 다시 그리지 않고 글자만)
+  setInterval(function () {
+    var els = document.querySelectorAll(".when[data-t]");
+    for (var i = 0; i < els.length; i++) els[i].textContent = relTime(els[i].getAttribute("data-t"));
+  }, 60000);
 
   side();
   render();

@@ -57,11 +57,17 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .list .c-head { width: 64px; color: #666; }
 .list .c-title { text-align: left; }
 .list .c-writer { width: 190px; text-align: left; }
-.list td { height: 37px; line-height: 20px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.list td { height: 44px; line-height: 20px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.list .c-writer > a { display: flex; max-width: 100%; }
+.list .c-writer > a:hover { text-decoration: none; }
+.list .c-writer .when { display: block; line-height: 15px; padding-left: 19px; }
+.when { color: var(--muted); font-size: 11px; white-space: nowrap; font-weight: 400; }
+.by { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.by > a { display: flex; max-width: 100%; }
+.by .when { line-height: 15px; padding-left: 19px; }
 .t-cell { display: flex; align-items: center; min-width: 0; }
 .t-cell a { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t-cell .cmt-n { flex: none; }
-.list .c-date { width: 64px; color: #666; font-size: 12px; }
 .list .c-cmt { width: 44px; color: #666; font-size: 12px; }
 .list tr.notice td { background: var(--notice-bg); font-weight: 700; }
 .list tr.notice .c-no { color: var(--brand); }
@@ -86,7 +92,7 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .post-head { padding: 12px 4px 10px; border-bottom: 1px solid var(--line); }
 .post-head h2 { margin: 0 0 8px; font-size: 17px; line-height: 1.45; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .post-head h2 .h { color: var(--muted); font-weight: 400; margin-right: 4px; }
-.post-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: #666; font-size: 12px; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: flex-end; color: #666; font-size: 12px; }
 .post-meta .gap { margin-left: auto; }
 .post-body { padding: 24px 4px 32px; font-size: 14px; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; min-height: 160px; }
 .post-body img { max-width: 100%; }
@@ -102,12 +108,10 @@ table.list { width: 100%; border-collapse: collapse; border-top: 2px solid var(-
 .cmts { border-top: 2px solid var(--brand); }
 .cmts-head { padding: 8px 4px; border-bottom: 1px solid var(--line); font-weight: 700; }
 .cmts-head span { color: var(--red); }
-.cmt { display: grid; grid-template-columns: 200px minmax(0, 1fr) 104px; gap: 12px; align-items: start; padding: 9px 4px; border-bottom: 1px solid var(--line-soft); line-height: 20px; }
-.cmt > div:first-child { min-width: 0; display: flex; }
-.cmt.reply { background: var(--reply); padding-left: 20px; grid-template-columns: 184px minmax(0, 1fr) 104px; }
-.cmt.reply > div:first-child::before { content: "└"; color: var(--muted); margin-right: 4px; flex: none; }
+.cmt { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: start; padding: 9px 4px; border-bottom: 1px solid var(--line-soft); line-height: 20px; }
+.cmt.reply { background: var(--reply); padding-left: 20px; grid-template-columns: 184px minmax(0, 1fr); }
+.cmt.reply .c-text::before { content: "└ "; color: var(--muted); }
 .cmt .c-text { word-break: keep-all; overflow-wrap: anywhere; }
-.cmt .c-date { color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cmts-empty { padding: 16px 4px; color: var(--muted); border-bottom: 1px solid var(--line-soft); }
 .cmts-how { padding: 8px 4px; color: var(--muted); font-size: 12px; }
 
@@ -139,10 +143,9 @@ code { background: #f2f2f2; padding: 0 3px; border-radius: 2px; font-size: 12px;
   .search input { width: 120px; }
   .list .c-no, .list .c-head, .list .c-cmt { display: none; }
   .list .c-writer { width: 84px; }
-  .list .c-date { width: 46px; }
   .nick .ip { display: none; }
-  .cmt, .cmt.reply { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
-  .cmt .c-text { grid-column: 1 / -1; grid-row: 2; }
-  .cmt .c-date { grid-column: 2; grid-row: 1; }
-  .post-meta .gap { margin-left: 0; }
+  .cmt, .cmt.reply { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .by { flex-direction: row; align-items: center; gap: 6px; }
+  .by .when, .list .c-writer .when { padding-left: 0; }
+  .list .c-writer .when { padding-left: 19px; }
 }
