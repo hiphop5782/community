@@ -3,3 +3,4 @@ node_modules/
 *.log
 # 빌드 결과는 GitHub Actions 가 deploy 브랜치에 만듦
 data/
+projects.local.json
