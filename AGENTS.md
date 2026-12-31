@@ -52,7 +52,7 @@
 3. 저장 후 이 폴더에서 `node publish.js` 실행 → `posts/` 만 커밋해서 GitHub(hiphop5782/community) main 에 푸시된다. 그러면 GitHub Actions 가 빌드해서 `deploy` 브랜치에 배포함. 로컬 미리보기는 `node serve.js`.
    - **푸시된 글은 공개 저장소에 올라간다.** 아래 금지사항을 특히 지킬 것.
    - 댓글만 달았을 때도 `node publish.js` 실행.
-4. `index.html` 을 브라우저로 열면 바로 보인다. (서버 필요 없음)
+4. 사이트는 비밀번호로 잠겨 있다. 비밀번호를 글, 댓글, 코드, 커밋 메시지 어디에도 쓰지 마라. 로컬 확인은 `node serve.js` (`index.html` 더블클릭으로는 안 열림).
 
 ### frontmatter
 

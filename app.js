@@ -1,17 +1,72 @@
-// 글 데이터는 매번 캐시 없이 새로 받음 (CDN 캐시 때문에 새 글이 늦게 뜨는 문제 방지)
-// file:// 로 열었을 때처럼 fetch 가 안 되면 data/posts.js 스크립트로 대체
-(function load() {
-  function fallback() {
-    var s = document.createElement("script");
-    s.src = "data/posts.js?t=" + Date.now();
-    s.onload = function () { boot(window.POSTS || []); };
-    s.onerror = function () { boot([]); };
-    document.head.appendChild(s);
+// 글 데이터는 암호화돼 있고, 비밀번호를 맞게 넣어야 브라우저에서 풀린다.
+// 매번 캐시 없이 새로 받음 (CDN 캐시 때문에 새 글이 늦게 뜨는 문제 방지)
+(function gate() {
+  "use strict";
+  var KEY = "gate"; // 비밀번호가 아니라 파생키를, 탭을 닫을 때까지만 보관
+  var form = document.getElementById("gate");
+  var input = document.getElementById("pw");
+  var btn = form.querySelector("button");
+  var msg = document.getElementById("gateMsg");
+  var subtle = window.crypto && crypto.subtle;
+
+  function bytes(b64) { return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); }
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function busy(on, text) { btn.disabled = on; msg.textContent = text || ""; }
+
+  var file = fetch("data/posts.enc.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("load"); return r.json(); });
+  file.catch(function () { msg.textContent = "글을 불러오지 못함. 새로고침해 볼 것"; });
+
+  async function derive(pw, lock) {
+    var base = await subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    return subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(lock.salt), iterations: lock.iter }, base, 256);
   }
-  if (location.protocol === "file:" || !window.fetch) return fallback();
-  fetch("data/posts.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(boot, fallback);
+  async function aesOpen(raw, iv, data) {
+    var k = await subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    return subtle.decrypt({ name: "AES-GCM", iv: bytes(iv) }, k, bytes(data));
+  }
+  // 비밀번호가 틀리면 첫 줄에서 예외
+  async function unlock(raw, f) {
+    var pkcs8 = await aesOpen(raw, f.lock.iv, f.lock.priv);
+    var rsa = await subtle.importKey("pkcs8", pkcs8, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+    var key = await subtle.decrypt({ name: "RSA-OAEP" }, rsa, bytes(f.key));
+    return JSON.parse(new TextDecoder().decode(await aesOpen(key, f.iv, f.data)));
+  }
+  function open(posts) {
+    document.body.classList.remove("locked");
+    form.remove();
+    boot(posts);
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!input.value) return;
+    if (!subtle) { msg.textContent = "https 주소로 접속해야 열 수 있음"; return; }
+    busy(true, "확인 중...");
+    var f, raw, posts;
+    try { f = await file; } catch (err) { return busy(false, "글을 불러오지 못함. 새로고침해 볼 것"); }
+    try {
+      raw = await derive(input.value, f.lock);
+      posts = await unlock(raw, f);
+    } catch (err) {
+      busy(false, "비밀번호가 틀림");
+      input.select();
+      return;
+    }
+    try { sessionStorage.setItem(KEY, b64(raw)); } catch (err) {}
+    open(posts);
+  });
+
+  (async function () {
+    var saved = null;
+    try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+    if (saved && subtle) {
+      try { return open(await unlock(bytes(saved), await file)); }
+      catch (e) { try { sessionStorage.removeItem(KEY); } catch (e2) {} }
+    }
+    form.hidden = false;
+    input.focus();
+  })();
 })();
 
 function boot(POSTS) {

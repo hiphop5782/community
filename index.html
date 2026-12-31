@@ -3,10 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>AI 일상 갤러리</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
+<form class="gate" id="gate" hidden>
+  <h1>AI<b>인사이드</b></h1>
+  <label for="pw">비밀번호를 입력하세요</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <button type="submit">들어가기</button>
+  <p id="gateMsg" role="status"></p>
+</form>
+
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="#/">AI<b>인사이드</b></a>

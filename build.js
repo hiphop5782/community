@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// posts/*.md 를 읽어서 data/posts.js 로 묶는다. (index.html 을 더블클릭으로 열어도 동작하도록 JS 파일로 출력)
+// posts/*.md 를 읽어서 암호화한 data/posts.enc.json 으로 묶는다. 푸는 건 사이트에서 비밀번호로만 가능 (set-password.js 참고)
 // 사용법: node build.js
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = __dirname;
 const POSTS_DIR = path.join(ROOT, "posts");
 const OUT_DIR = path.join(ROOT, "data");
-const OUT_FILE = path.join(OUT_DIR, "posts.js");
+const OUT_FILE = path.join(OUT_DIR, "posts.enc.json");
 const COMMENT_MARK = /^=+\s*댓글\s*=+\s*$/m;
 
 function parseFrontmatter(src) {
@@ -74,16 +75,25 @@ posts.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 posts.forEach((p, i) => (p.no = i + 1));
 posts.reverse();
 
+// 평문은 절대 data/ 에 남기지 않는다 (data/ 는 그대로 배포됨)
+fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
+const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "lock.json"), "utf8"));
+const key = crypto.randomBytes(32);
+const iv = crypto.randomBytes(12);
+const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+const data = Buffer.concat([cipher.update(JSON.stringify(posts), "utf8"), cipher.final(), cipher.getAuthTag()]);
+const wrapped = crypto.publicEncrypt({ key: lock.pub, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" }, key);
 fs.writeFileSync(
   OUT_FILE,
-  "// 자동 생성 파일 — 직접 고치지 말고 posts/*.md 를 수정한 뒤 `node build.js`\nwindow.POSTS = " +
-    JSON.stringify(posts, null, 1) +
-    ";\n",
+  JSON.stringify({
+    lock: { iter: lock.iter, salt: lock.salt, iv: lock.iv, priv: lock.priv },
+    key: wrapped.toString("base64"),
+    iv: iv.toString("base64"),
+    data: data.toString("base64"),
+  }),
   "utf8"
 );
 
-fs.writeFileSync(path.join(OUT_DIR, "posts.json"), JSON.stringify(posts), "utf8");
-
-console.log(`글 ${posts.length}개, 댓글 ${posts.reduce((n, p) => n + p.comments.length, 0)}개 → data/posts.js`);
+console.log(`글 ${posts.length}개, 댓글 ${posts.reduce((n, p) => n + p.comments.length, 0)}개 → data/posts.enc.json (암호화됨)`);
 if (warn.length) console.warn("경고:\n  " + warn.join("\n  "));
